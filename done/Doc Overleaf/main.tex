@@ -1,0 +1,607 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{combelow}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+% Paleta cromatica sobra, profesionala
+\definecolor{PrimaryNavy}{HTML}{0F172A}
+\definecolor{AccentBlue}{HTML}{365F91}
+\definecolor{SubtleBlue}{HTML}{4F81BD}
+\definecolor{BodyText}{HTML}{1E293B}
+\definecolor{RowAlt}{HTML}{F8FAFC}
+\definecolor{BorderGray}{HTML}{CBD5E1}
+\definecolor{NoteBg}{HTML}{F1F5F9}
+
+\color{BodyText}
+
+% Stil titluri capitole si subcapitole (echivalent Titlu 1 si Titlu 2)
+\titleformat{\section}
+  {\Large\bfseries\color{AccentBlue}}
+  {\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{SubtleBlue}}
+  {\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+
+% Configurare legende figuri (Figura 1. ...)
+\captionsetup[figure]{
+  name=Figura,
+  labelsep=period,
+  font={small,it},
+  labelfont={bf,normalfont},
+  skip=6pt
+}
+
+% Fara antet si subsol
+\pagestyle{plain}
+\renewcommand{\contentsname}{Cuprins}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\emergencystretch=2em
+\renewcommand{\arraystretch}{1.28}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\begin{document}
+
+% ==================== PAGINA DE TITLU ====================
+\begin{titlepage}
+  \centering
+  \vspace*{4.5cm}
+
+  {\Large\bfseries\color{AccentBlue} Disciplina: Proiectare Software\par}
+  \vspace{1.5cm}
+
+  {\huge\bfseries\color{PrimaryNavy} Sistem informatic web de tip MES (Manufacturing Execution System) pentru trasabilitatea fluxului tehnologic\par}
+  \vspace{2.0cm}
+
+  {\Large\bfseries\color{BodyText} Cristian Boitor\par}
+
+  \vfill
+\end{titlepage}
+
+% ==================== CUPRINS ====================
+\tableofcontents
+\newpage
+
+% ==================== 1. ENUNTUL TEMEI ====================
+\section{Enunțul temei}
+
+Prezentul proiect are ca obiect analiza și proiectarea arhitecturală a unei aplicații informatice web de tip MES (Manufacturing Execution System), destinată monitorizării, coordonării și trasabilității fluxurilor de fabricație în cadrul unei unități de producție industrială. Documentația acoperă modelarea completă a cerințelor, a structurii statice și a comportamentului dinamic al sistemului prin diagrame UML standardizate, precum și definirea modului de implementare propus pe baza ecosistemului PHP / Laravel, a sistemului de gestiune a bazelor de date MySQL și a mediului de execuție și deployment Laragon.
+
+\subsection{Contextul și problema urmărită}
+
+În atelierele și fabricile de producție discretă (prelucrări mecanice, confecții metalice, asamblare pe loturi), gestionarea comenzilor clienților, a necesarului de materii prime și a stadiului real al operațiilor din atelier se realizează frecvent fragmentat, prin registre fizice sau fișiere necorelate. Această lipsă de sincronizare generează blocaje majore: lansarea în producție a comenzilor fără verificarea prealabilă a stocului de materii prime, necunoașterea în timp real a operației la care se află un lot, evidența întârziată a rebuturilor și a timpilor reali de prelucrare, respectiv discrepanțe între stocul scriptic și cel faptic de produse finite pregătite pentru livrare.
+
+\subsection{Scopul principal și utilizatorii aplicației}
+
+Scopul principal al aplicației Sistem MES este integrarea într-o singură platformă web a tuturor etapelor ciclului de producție: definirea tehnologică a produselor (rețetar de materiale și rută tehnologică ordonată), preluarea și validarea comenzilor clienților, verificarea automată a disponibilității materialelor, urmărirea execuției pe loturi și operații în atelier, recepția produselor finite în magazie, livrarea către clienți și raportarea indicatorilor operaționali.
+
+% ==================== 2. SPECIFICATIILE APLICATIEI ====================
+\section{Specificațiile aplicației}
+
+Specificațiile aplicației definesc funcționalitățile oferite de Sistemul MES pentru asigurarea trasabilității fluxului tehnologic (de la definirea produselor și a rutelor de prelucrare până la lansarea comenzilor, urmărirea execuției pe loturi, recepție și livrare), precum și cerințele nefuncționale ale unei aplicații web CRUD conectate la o bază de date relațională.
+
+\subsection{Cerințe funcționale}
+
+Sistemul deservește patru roluri de utilizatori interni (Administrator, Inginer de producție, Manager de comenzi și Operator producție). Tabelul de mai jos prezintă cerințele funcționale (FR) ale aplicației:
+
+\small
+\begin{longtable}{|C{1.4cm}|L{3.8cm}|L{9.45cm}|}
+\hline
+\rowcolor{PrimaryNavy}
+\textcolor{white}{\textbf{Cod}} & \textcolor{white}{\textbf{Modul / Actor}} & \textcolor{white}{\textbf{Descrierea cerinței funcționale}} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor{PrimaryNavy}
+\textcolor{white}{\textbf{Cod}} & \textcolor{white}{\textbf{Modul / Actor}} & \textcolor{white}{\textbf{Descrierea cerinței funcționale}} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{FR-01} & \textbf{Autentificare și acces} \newline (Toți utilizatorii) & Sistemul permite utilizatorilor autentificarea pe bază de nume de utilizator și parolă, verifică dacă contul este activ și direcționează utilizatorul către interfața corespunzătoare rolului său. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{FR-02} & \textbf{Administrare utilizatori} \newline (Administrator) & Sistemul permite Administratorului operații CRUD asupra conturilor de utilizator (creare cont, consultare listă, modificare date, activare/dezactivare cont și atribuirea rolului funcțional). \\
+\hline
+\textbf{FR-03} & \textbf{Gestiune catalog produse} \newline (Inginer de producție) & Sistemul permite Inginerului de producție adăugarea, consultarea, modificarea și ștergerea produselor din catalog (denumire, descriere tehnică, preț unitar). \\
+\hline
+\rowcolor{RowAlt}
+\textbf{FR-04} & \textbf{Definire rețetar materiale} \newline (Inginer de producție) & Sistemul permite Inginerului de producție definirea și actualizarea rețetarului fiecărui produs prin asocierea materiilor prime necesare și stabilirea cantității standard pe unitate de produs. \\
+\hline
+\textbf{FR-05} & \textbf{Definire rută tehnologică} \newline (Inginer de producție) & Sistemul permite Inginerului de producție definirea și modificarea pașilor din ruta tehnologică a unui produs, precizând ordinea de execuție, denumirea operației, timpul standard și tariful standard. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{FR-06} & \textbf{Validare definiție tehnologică} \newline (Sistem) & Sistemul validează definiția produsului înainte de salvare (cel puțin un material în rețetar, cel puțin un pas de prelucrare, unicitatea numărului de ordine al pașilor și valori numerice strict pozitive). \\
+\hline
+\textbf{FR-07} & \textbf{Gestiune materii prime} \newline (Inginer / Manager) & Sistemul permite înregistrarea, consultarea și actualizarea stocurilor de materii prime (denumire, unitate de măsură, cantitate disponibilă și prag minim de stoc). \\
+\hline
+\rowcolor{RowAlt}
+\textbf{FR-08} & \textbf{Înregistrare comenzi clienți} \newline (Manager de comenzi) & Sistemul permite Managerului de comenzi înregistrarea, consultarea și modificarea comenzilor clienților (client, dată înregistrare, termen de livrare, produse și cantități), calculând automat valoarea totală. \\
+\hline
+\textbf{FR-09} & \textbf{Validare și anulare comenzi} \newline (Manager de comenzi) & Sistemul validează datele comenzii (client completat, cel puțin un produs selectat, cantități strict pozitive, termen de livrare valid) și permite anularea comenzilor aflate în starea Așteptare. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{FR-10} & \textbf{Verificare stoc materiale} \newline (Sistem) & La solicitarea punerii în producție a unei comenzi, sistemul calculează necesarul total de materii prime pe baza rețetarelor și îl compară cu stocul disponibil. \\
+\hline
+\textbf{FR-11} & \textbf{Alertă materiale insuficiente} \newline (Sistem) & Dacă stocul de materii prime este insuficient, sistemul înregistrează o alertă cu cantitatea lipsă, afișează deficitul Managerului de comenzi și menține comanda în starea Așteptare. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{FR-12} & \textbf{Lansare lot în producție} \newline (Manager de comenzi) & Dacă materialele sunt disponibile, sistemul creează lotul de producție asociat comenzii, setează primul pas din ruta tehnologică drept pas curent și actualizează starea comenzii în Producție. \\
+\hline
+\textbf{FR-13} & \textbf{Consultare pas curent lot} \newline (Operator producție) & Sistemul permite Operatorului de producție vizualizarea loturilor aflate în lucru și consultarea detaliilor pasului curent din ruta tehnologică pentru asigurarea trasabilității pe fiecare operație. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{FR-14} & \textbf{Raportare execuție operație} \newline (Operator producție) & Sistemul permite Operatorului de producție raportarea finalizării pasului curent prin introducerea timpului efectiv, a cantității de piese bune, a rebuturilor și a consumului real de materiale, validând datele introduse. \\
+\hline
+\textbf{FR-15} & \textbf{Avansare pe fluxul tehnologic} \newline (Sistem) & La salvarea unei raportări valide, sistemul scade materialele consumate din stoc și avansează lotul la următorul pas din rută; după ultimul pas, lotul este marcat ca Finalizat. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{FR-16} & \textbf{Recepție produse finite} \newline (Operator producție) & Sistemul permite Operatorului de producție înregistrarea recepției produselor finite rezultate dintr-un lot finalizat, majorând stocul de produse finite și trecând comanda în starea Finalizată la recepția integrală. \\
+\hline
+\textbf{FR-17} & \textbf{Livrare comenzi} \newline (Manager de comenzi) & Sistemul permite Managerului de comenzi înregistrarea livrării unei comenzi finalizate, scăzând cantitatea din stocul de produse finite, generând avizul de însoțire și actualizând starea comenzii în Livrată. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{FR-18} & \textbf{Căutare, filtrare și raportare} \newline (Manager de comenzi) & Sistemul permite căutarea și filtrarea comenzilor, loturilor și stocurilor după client, stare sau interval calendaristic, precum și vizualizarea și exportul rapoartelor de trasabilitate a producției. \\
+\hline
+\end{longtable}
+\normalsize
+
+\subsection{Cerințe nefuncționale}
+
+Cerințele nefuncționale (NFR) definesc caracteristicile tehnice și de calitate ale aplicației web CRUD și ale legăturii cu baza de date relațională:
+
+\small
+\begin{longtable}{|C{1.4cm}|L{3.8cm}|L{9.45cm}|}
+\hline
+\rowcolor{PrimaryNavy}
+\textcolor{white}{\textbf{Cod}} & \textcolor{white}{\textbf{Categorie}} & \textcolor{white}{\textbf{Specificație nefuncțională}} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor{PrimaryNavy}
+\textcolor{white}{\textbf{Cod}} & \textcolor{white}{\textbf{Categorie}} & \textcolor{white}{\textbf{Specificație nefuncțională}} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{NFR-01} & \textbf{Arhitectură și tehnologii} & Aplicația este proiectată ca o aplicație web conectată la o bază de date relațională, utilizând PHP (framework Laravel) pentru logica de server și SGBD-ul MySQL pentru stocarea persistentă a datelor. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{NFR-02} & \textbf{Mediu de rulare local} & Aplicația este configurată pentru rulare și testare în mediu local (Laragon / localhost) peste protocolul standard HTTP, fără a necesita servicii de hosting extern sau certificate SSL/TLS. \\
+\hline
+\textbf{NFR-03} & \textbf{Securitate și control acces} & Autentificarea utilizatorilor se realizează pe bază de sesiune, parolele sunt stocate sub formă criptată (hash) în baza de date, iar accesul la pagini și operații CRUD este restricționat în funcție de rolul utilizatorului. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{NFR-04} & \textbf{Integritatea datelor} & Baza de date relațională utilizează chei primare, chei străine și constrângeri de unicitate pentru a menține coerența legăturilor dintre produse, rețetare, rute tehnologice, comenzi, loturi și stocuri. \\
+\hline
+\textbf{NFR-05} & \textbf{Consistența operațiilor} & Operațiile care modifică simultan mai multe tabele (raportarea execuției unui pas, recepția produselor finite și livrarea comenzii) se execută în tranzacții de bază de date, asigurând anularea modificărilor parțiale în caz de eroare. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{NFR-06} & \textbf{Utilizabilitate și validare} & Interfața web este structurată clar pe roluri, în limba română, cu formulare CRUD validate atât la nivel de interfață cât și pe server, afișând mesaje explicite la erori de introducere a datelor. \\
+\hline
+\textbf{NFR-07} & \textbf{Compatibilitate} & Interfața aplicației este compatibilă cu browserele web desktop uzuale (Google Chrome, Mozilla Firefox, Microsoft Edge) pe sisteme de operare Windows sau Linux. \\
+\hline
+\end{longtable}
+\normalsize
+
+% ==================== 3. DIAGRAME UML ====================
+\section{Diagrame UML}
+
+Pentru modelarea completă a Sistemului MES au fost elaborate toate cele 9 tipuri de diagrame UML (11 diagrame individuale în total), acoperind atât perspectiva funcțională și structurală, cât și comportamentul dinamic și arhitectura fizică de desfășurare. Denumirile actorilor, claselor, stărilor și operațiilor sunt menținute consecvent pe parcursul întregului document.
+
+\subsection{Diagrama cazurilor de utilizare (Use Case Diagram)}
+
+Diagrama cazurilor de utilizare din Figura~1 ilustrează funcționalitățile Sistemului MES din perspectiva celor patru actori externi (Manager de comenzi, Inginer de producție, Operator producție și Administrator), grupate în patru pachete funcționale în interiorul limitei sistemului: Gestionarea comenzilor, Definirea tehnologică, Execuția producției și Administrarea utilizatorilor. Relațiile de tip \texttt{<<include>>} evidențiază sub-procesele obligatorii (de exemplu, verificarea disponibilității materialelor la punerea comenzii în producție sau actualizarea progresului lotului la raportarea execuției pasului), iar relația \texttt{<<extend>>} modelează semnalarea condiționată a lipsurilor de materiale atunci când stocul este insuficient.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth, height=0.68\textheight, keepaspectratio]{images/figura_1.png}
+  \caption{Diagrama cazurilor de utilizare – Sistem MES}
+  \label{fig:usecase}
+\end{figure}
+
+\subsection{Diagrama claselor}
+
+Diagrama claselor prezentată în Figura~2 descrie structura statică orientată pe obiecte a Sistemului MES, organizată pe șapte pachete logice corespunzătoare domeniilor funcționale ale aplicației: Autentificare și Control Acces, Specificații Tehnologice Produs, Resurse, Stocuri și Alerte Materiale, Contractare și Comenzi Clienți, Execuție și Urmărire Producție, Logistică și Mișcări Stoc Finit și Raportare și Indicatori. Fiecare clasă definește atributele private (\texttt{-}) cu tipurile lor de date, operațiile publice (\texttt{+}) specifice responsabilității sale, iar legăturile dintre clase utilizează notația standard UML pentru compoziție (romb plin), agregare (romb gol), asociere (linie simplă) și dependență față de enumerări (linie punctată cu săgeată).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth, height=0.62\textheight, keepaspectratio]{images/figura_2.png}
+  \caption{Diagrama claselor – Sistem MES (organizată pe module funcționale)}
+  \label{fig:clase}
+\end{figure}
+
+Tabelul următor sintetizează responsabilitățile fiecărei clase și enumerări din Figura~2, asigurând trasabilitatea completă între modelul de domeniu și modulele arhitecturale:
+
+\small
+\begin{longtable}{|L{3.9cm}|L{4.0cm}|L{6.75cm}|}
+\hline
+\rowcolor{PrimaryNavy}
+\textcolor{white}{\textbf{Clasă / Enumerare}} & \textcolor{white}{\textbf{Pachet funcțional}} & \textcolor{white}{\textbf{Responsabilitate principală în sistem}} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor{PrimaryNavy}
+\textcolor{white}{\textbf{Clasă / Enumerare}} & \textcolor{white}{\textbf{Pachet funcțional}} & \textcolor{white}{\textbf{Responsabilitate principală în sistem}} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Utilizator \& RolUtilizator} & Autentificare și Control Acces & Gestionează conturile de acces, parola criptată, starea contului (activ/inactiv) și rolul atribuit. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{Produs} & Specificații Tehnologice Produs & Reprezintă articolele fabricate; agregă rețetarul de materiale și ruta tehnologică de prelucrare. \\
+\hline
+\textbf{Retetar} & Specificații Tehnologice Produs & Asociază un produs cu un material, definind cantitatea standard necesară pe unitate de produs. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{PasPrelucrare} & Specificații Tehnologice Produs & Definește o operație din ruta tehnologică (ordine de execuție, denumire proces, timp și tarif standard). \\
+\hline
+\textbf{Material} & Resurse, Stocuri și Alerte Materiale & Menține evidența stocurilor de materii prime, pragul minim și operațiile de consum și aprovizionare. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{AlertaMaterial} & Resurse, Stocuri și Alerte Materiale & Consemnează deficitele de materii prime detectate la lansarea comenzilor în producție. \\
+\hline
+\textbf{Comanda \& StareComanda} & Contractare și Comenzi Clienți & Gestionează comenzile clienților, termenele de livrare, calculul valorii totale și tranzițiile de stare. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{DetaliuComanda} & Contractare și Comenzi Clienți & Reține liniile individuale ale unei comenzi (produsul solicitat, cantitatea și prețul unitar aplicat). \\
+\hline
+\textbf{Productie \& StareProductie} & Execuție și Urmărire Producție & Reprezintă lotul de fabricație lansat pentru o comandă, urmărind pasul curent și starea lotului. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{ExecutieOperatie} & Execuție și Urmărire Producție & Înregistrează raportările operatorilor pentru fiecare pas: timp efectiv, piese bune, rebuturi și consumuri. \\
+\hline
+\textbf{Receptie} & Logistică și Mișcări Stoc Finit & Consemnează predarea produselor finite din producție în magazie și declanșează majorarea stocului. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{StocProduseFinite} & Logistică și Mișcări Stoc Finit & Evidențiază cantitatea de produse finite disponibile în depozit pentru livrare către clienți. \\
+\hline
+\textbf{Livrare} & Logistică și Mișcări Stoc Finit & Gestionează ieșirile din stoc către clienți, documentele însoțitoare și confirmarea livrării. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{RaportProductie} & Raportare și Indicatori & Agregează indicatorii operaționali pe intervale de timp privind comenzile, producția și stocurile. \\
+\hline
+\end{longtable}
+\normalsize
+
+\subsection{Diagrama obiectelor}
+
+Diagrama obiectelor din Figura~3 prezintă o captură statică a instanțelor concrete ale claselor din Sistemul MES la momentul 2026-12-05, ora 16:00, în timpul derulării comenzii \texttt{comanda1} (client AutoTech SRL, 10 bucăți din produsul \texttt{produs1} – Flanșă CNC, aflată în starea \texttt{PRODUCTIE}). În acest scenariu, \texttt{operator1} a finalizat deja primul pas de prelucrare (\texttt{pas1} – Debitare, prin raportarea \texttt{exec1}), lotul \texttt{lot1} se află la pasul curent \texttt{pas2} (Frezare CNC), primele 5 unități au fost recepționate (\texttt{receptie1}) și livrate parțial (\texttt{livrare1}, aviz AVZ-2026-040) aducând stocul \texttt{stoc1} la 0, iar scăderea stocului de materie primă \texttt{material1} la 12.0 kg (sub \texttt{pragMinim = 20.0 kg}) a generat alerta activă \texttt{alerta1} (\texttt{cantitateLipsa = 8.0 kg}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth, height=0.62\textheight, keepaspectratio]{images/figura_3.png}
+  \caption{Diagrama obiectelor – Sistem MES (instantaneu la momentul execuției lotului \#50)}
+  \label{fig:obiecte}
+\end{figure}
+
+\subsection{Diagrama de stare (State Machine Diagram)}
+
+Diagrama de stare din Figura~4 modelează ciclul de viață al unui obiect din clasa \texttt{Comanda}, evidențiind cele cinci stări posibile (\texttt{Asteptare}, \texttt{Anulata}, \texttt{Productie}, \texttt{Finalizata} și \texttt{Livrata}), evenimentele declanșatoare, condițiile de gardă și acțiunile asociate tranzițiilor. La înregistrarea cu date valide, comanda intră în starea \texttt{Asteptare}; dacă la solicitarea punerii în producție materialele sunt insuficiente, se generează o alertă și comanda rămâne în așteptare (putând fi ulterior anulată), iar dacă materialele sunt disponibile și definiția tehnologică este validă, comanda trece în starea \texttt{Productie}. Recepția parțială menține comanda în \texttt{Productie}, în timp ce recepția integrală a cantităților comandate declanșează trecerea în \texttt{Finalizata}, urmată de trecerea în starea finală \texttt{Livrata} la confirmarea livrării.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth, height=0.68\textheight, keepaspectratio]{images/figura_4.png}
+  \caption{Diagrama de stare – Ciclul de viață al obiectului Comanda}
+  \label{fig:stare}
+\end{figure}
+
+\subsection{Diagrama de secvență}
+
+Diagrama de secvență din Figura~5 ilustrează ordinea cronologică a interacțiunilor dintre Managerul de comenzi, Operatorul de producție, Sistemul MES și Baza de date pe parcursul fluxului complet de onorare a unei comenzi. Diagrama utilizează fragmentul combinat \texttt{alt} pentru tratarea situației de materiale insuficiente (pașii 6–7) versus materiale disponibile (pașii 8–25), precum și structura iterativă \texttt{loop} pentru parcurgerea secvențială a tuturor pașilor din ruta tehnologică (pașii 11–20), evidențiind inclusiv executarea în tranzacții atomice a recepției (pasul 19) și a livrării (pasul 23).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth, height=0.70\textheight, keepaspectratio]{images/figura_5.png}
+  \caption{Diagrama de secvență – Flux simplificat MES de la înregistrarea comenzii la livrare}
+  \label{fig:secventa}
+\end{figure}
+
+\subsection{Diagrama de colaborare}
+
+Diagrama de colaborare din Figura~6 completează perspectiva temporală din diagrama de secvență prin evidențierea legăturilor structurale dintre participanții sistemului și a mesajelor numerotate ierarhic (de la \texttt{1: inregistreazaComanda()} până la \texttt{5.3: confirmăLivrareaIntegrală()}). Această reprezentare pune în evidență rolul central al obiectelor \texttt{:Comanda}, \texttt{Productie} și \texttt{ExecutieOperatie} în coordonarea fluxurilor dintre actorii umani și entitățile de gestiune a stocurilor (\texttt{:gestiuneMateriale}, \texttt{StocProduseFinite}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth, height=0.65\textheight, keepaspectratio]{images/figura_6.png}
+  \caption{Diagrama de colaborare – Organizarea legăturilor și mesajelor între participanți}
+  \label{fig:colaborare}
+\end{figure}
+
+\subsection{Diagramele de activitate}
+
+Fluxurile de lucru operaționale ale celor trei actori principali sunt detaliate prin trei diagrame de activitate distincte, incluzând noduri inițiale, noduri de decizie cu condiții de gardă, bucle de corectare a erorilor de validare și noduri finale:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Activitatea Inginerului de producție:} Figura~7 prezintă procesul de definire a unui produs nou, selectarea materialelor și a cantităților standard, definirea pașilor de prelucrare, validarea definiției și bucla de corectare în cazul existenței erorilor.
+  \item \textbf{Activitatea Managerului de comenzi:} Figura~8 modelează introducerea datelor comenzii, validarea acesteia, verificarea necesarului de materiale (cu ramificarea între crearea lotului de producție și emiterea alertei de materiale lipsă), urmărirea stadiului și solicitarea livrării.
+  \item \textbf{Activitatea Operatorului de producție:} Figura~9 descrie selectarea lotului aflat în lucru, identificarea pasului curent, execuția operației, raportarea timpilor, cantităților bune, rebuturilor și consumurilor, bucla iterativă pe pașii rutei tehnologice și confirmarea finală a recepției produselor finite.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.48\textwidth, height=0.68\textheight, keepaspectratio]{images/figura_7.png}
+  \caption{Diagrama de activitate – Fluxul de lucru al Inginerului de producție}
+  \label{fig:act_inginer}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth, height=0.68\textheight, keepaspectratio]{images/figura_8.png}
+  \caption{Diagrama de activitate – Fluxul de lucru al Managerului de comenzi}
+  \label{fig:act_manager}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.50\textwidth, height=0.68\textheight, keepaspectratio]{images/figura_9.png}
+  \caption{Diagrama de activitate – Fluxul de lucru al Operatorului de producție}
+  \label{fig:act_operator}
+\end{figure}
+
+\subsection{Diagrama componentelor}
+
+Diagrama componentelor din Figura~10 descrie organizarea modulară a aplicației software pe trei niveluri arhitecturale. Nivelul de prezentare (Interfață Web MES) comunică cu nivelul logicii de aplicație prin intermediul interfețelor furnizate de cele șapte module funcționale (\texttt{IAcces}, \texttt{ITehnologie}, \texttt{IMateriale}, \texttt{IComenzi}, \texttt{IProductie}, \texttt{ILogistica} și \texttt{IRaportare}). Dependențele interne dintre module (de exemplu, utilizarea interfețelor \texttt{ITehnologie}, \texttt{IMateriale} și \texttt{IProductie} de către Modulul Comenzi) sunt decuplate de stratul de persistență prin componenta Strat Acces Date (Modele Eloquent ORM / DAO), care accesează baza de date relațională exclusiv prin interfața \texttt{ISQL}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth, height=0.65\textheight, keepaspectratio]{images/figura_10.png}
+  \caption{Diagrama componentelor – Organizarea modulară pe trei niveluri arhitecturale}
+  \label{fig:componente}
+\end{figure}
+
+\subsection{Diagrama de desfășurare}
+
+Diagrama de desfășurare din Figura~11 ilustrează distribuția componentelor software pe infrastructura hardware propusă: nodul Stație utilizator (care rulează interfața web HTML/CSS/JavaScript într-un browser), nodul Server aplicație (care găzduiește mediul de execuție backend PHP/Laravel și fișierele de configurare) și nodul Server baze de date (care rulează instanța MySQL și schema \texttt{sistem\_productie}). Comunicația dintre browserul client și serverul local de aplicație se realizează prin protocolul standard HTTP (TCP 80), iar serverul de aplicație interoghează baza de date locală prin protocolul MySQL (TCP 3306), fără ca browserul să aibă acces direct la baza de date.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth, height=0.55\textheight, keepaspectratio]{images/figura_11.png}
+  \caption{Diagrama de desfășurare – Arhitectura fizică și mediile de execuție propuse}
+  \label{fig:deployment}
+\end{figure}
+
+% ==================== 4. MODUL DE IMPLEMENTARE PROPUS ====================
+\section{Modul de implementare propus}
+
+\begin{tcolorbox}[colback=NoteBg, colframe=AccentBlue, boxrule=0.8pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt]
+\textbf{Notă metodologică privind natura documentației:} În conformitate cu cerințele proiectului de analiză și proiectare software, această secțiune definește arhitectura tehnică, organizarea bazei de date, structura modulelor și mediul de deployment propus, fără a include cod sursă efectiv de implementare.
+\end{tcolorbox}
+
+\subsection{Arhitectura software propusă}
+
+Aplicația este proiectată ca o soluție web client-server pe trei niveluri (3-Tier Architecture), organizată intern conform șablonului arhitectural MVC oferit nativ de framework-ul Laravel:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Nivelul de Prezentare (View):} reprezentat de interfața grafică web randată în browser (HTML5, CSS3, JavaScript și motorul de șabloane Blade), responsabilă exclusiv de prezentarea datelor și preluarea acțiunilor utilizatorilor.
+  \item \textbf{Nivelul Logicii de Business (Controller):} reprezentat de controllerele, clasele de validare (Form Requests), middleware-urile de autorizare și serviciile de domeniu din Laravel, care implementează regulile de business (verificarea necesarului de materiale, avansarea pașilor de prelucrare, tranzacțiile de recepție și livrare).
+  \item \textbf{Nivelul de Persistență a Datelor (Model \& Database):} reprezentat de modelele Eloquent ORM din Laravel și de baza de date relațională MySQL, asigurând maparea directă între clasele din diagrama claselor și tabelele persistente.
+\end{itemize}
+
+\subsection{Tehnologii, limbaje și medii de dezvoltare și deployment}
+
+\small
+\begin{longtable}{|L{3.9cm}|L{4.0cm}|L{6.75cm}|}
+\hline
+\rowcolor{PrimaryNavy}
+\textcolor{white}{\textbf{Strat / Componentă}} & \textcolor{white}{\textbf{Tehnologie propusă}} & \textcolor{white}{\textbf{Rol în arhitectura sistemului}} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor{PrimaryNavy}
+\textcolor{white}{\textbf{Strat / Componentă}} & \textcolor{white}{\textbf{Tehnologie propusă}} & \textcolor{white}{\textbf{Rol în arhitectura sistemului}} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Limbaj backend} & PHP 8.2+ & Implementarea logicii de server, a controllerelor, serviciilor de producție și a validărilor. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{Framework aplicație} & Laravel (arhitectură MVC) & Rutare HTTP, autentificare, middleware RBAC, Eloquent ORM, gestionarea tranzacțiilor și Blade Views. \\
+\hline
+\textbf{Tehnologii frontend} & HTML5, CSS3, JavaScript, Blade & Construirea interfețelor web responsive pentru utilizatorii aplicației web. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{SGBD relațional} & MySQL 8.0 & Stocarea persistentă a datelor în schema \texttt{sistem\_productie} cu integritate referențială și tranzacții ACID. \\
+\hline
+\textbf{Mediu dezvoltare \& deployment} & Laragon (Apache + PHP + MySQL) & Găzduirea locală a aplicației web în mediul de dezvoltare și testare și gestionarea gazdelor virtuale locale (\url{http://mes.local}). \\
+\hline
+\end{longtable}
+\normalsize
+
+\subsection{Organizarea bazei de date relaționale}
+
+Persistența datelor este asigurată de baza de date relațională MySQL (schema \texttt{sistem\_productie}), a cărei structură conceptuală este ilustrată prin Diagrama Entitate-Relație din Figura~12. Schema separă logic Zona Catalog (produse, materiale, rețetar, pași de prelucrare) de Zona Producție (comenzi, detalii comandă, loturi de producție, execuții) și evidența stocurilor de produse finite.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth, height=0.50\textheight, keepaspectratio]{images/figura_12.png}
+  \caption{Diagrama Entitate-Relație (ER) – Structura bazei de date sistem\_productie}
+  \label{fig:er}
+\end{figure}
+
+Fiecare tabel din schema \texttt{sistem\_productie} este mapat printr-un model Eloquent dedicat în Laravel, păstrând corespondența cu clasele din Figura~2:
+
+\small
+\begin{longtable}{|L{3.5cm}|L{3.3cm}|L{7.85cm}|}
+\hline
+\rowcolor{PrimaryNavy}
+\textcolor{white}{\textbf{Model Laravel (Eloquent)}} & \textcolor{white}{\textbf{Tabel MySQL}} & \textcolor{white}{\textbf{Cheie primară și chei străine principale}} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor{PrimaryNavy}
+\textcolor{white}{\textbf{Model Laravel (Eloquent)}} & \textcolor{white}{\textbf{Tabel MySQL}} & \textcolor{white}{\textbf{Cheie primară și chei străine principale}} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{User (Utilizator)} & \texttt{utilizatori} & PK: \texttt{id\_utilizator} | Atribute: \texttt{nume}, \texttt{username} (unic), \texttt{parola\_hash}, \texttt{rol}, \texttt{activ} \\
+\hline
+\rowcolor{RowAlt}
+\textbf{Produs} & \texttt{produse} & PK: \texttt{id\_produs} | FK: \texttt{id\_inginer -> utilizatori(id\_utilizator)} \\
+\hline
+\textbf{Material} & \texttt{materiale} & PK: \texttt{id\_material} | Atribute: \texttt{denumire}, \texttt{unitate\_masura}, \texttt{cantitate\_disponibila}, \texttt{prag\_minim} \\
+\hline
+\rowcolor{RowAlt}
+\textbf{Retetar} & \texttt{retetar} & PK: \texttt{id\_retetar} | FK: \texttt{id\_produs -> produse}, \texttt{id\_material -> materiale} (relație M:N cu \texttt{cantitate\_necesara}) \\
+\hline
+\textbf{PasPrelucrare} & \texttt{pasi\_prelucrare} & PK: \texttt{id\_pas} | FK: \texttt{id\_produs -> produse} | Constrângere unică: \texttt{(id\_produs, ordine\_executie)} \\
+\hline
+\rowcolor{RowAlt}
+\textbf{AlertaMaterial} & \texttt{alerte\_materiale} & PK: \texttt{id\_alerta} | FK: \texttt{id\_material -> materiale}, \texttt{id\_comanda -> comenzi} \\
+\hline
+\textbf{Comanda} & \texttt{comenzi} & PK: \texttt{id\_comanda} | FK: \texttt{id\_manager -> utilizatori} | Atribute: \texttt{client}, \texttt{deadline}, \texttt{pret\_total}, \texttt{stare} \\
+\hline
+\rowcolor{RowAlt}
+\textbf{DetaliuComanda} & \texttt{detalii\_comanda} & PK: \texttt{id\_detaliu} | FK: \texttt{id\_comanda -> comenzi}, \texttt{id\_produs -> produse} (relație M:N) \\
+\hline
+\textbf{Productie} & \texttt{productie} & PK: \texttt{id\_lot} | FK: \texttt{id\_comanda -> comenzi}, \texttt{id\_produs -> produse}, \texttt{id\_pas\_curent -> pasi\_prelucrare} \\
+\hline
+\rowcolor{RowAlt}
+\textbf{ExecutieOperatie} & \texttt{executii\_operatii} & PK: \texttt{id\_executie} | FK: \texttt{id\_lot -> productie}, \texttt{id\_pas -> pasi\_prelucrare}, \texttt{id\_operator -> utilizatori} \\
+\hline
+\textbf{Receptie} & \texttt{receptii} & PK: \texttt{id\_receptie} | FK: \texttt{id\_lot -> productie}, \texttt{id\_comanda -> comenzi}, \texttt{id\_operator -> utilizatori} \\
+\hline
+\rowcolor{RowAlt}
+\textbf{StocProduseFinite} & \texttt{stoc\_produse\_finite} & PK: \texttt{id\_stoc} | FK: \texttt{id\_produs -> produse} (unic 1:1) \\
+\hline
+\textbf{Livrare} & \texttt{livrari} & PK: \texttt{id\_livrare} | FK: \texttt{id\_comanda -> comenzi}, \texttt{id\_manager -> utilizatori} \\
+\hline
+\end{longtable}
+\normalsize
+
+\subsection{Modulele aplicației și comunicarea dintre componente}
+
+Aplicația server Laravel este structurată în șapte module funcționale coezive, reflectate atât în diagrama claselor (Figura~2), cât și în diagrama componentelor (Figura~10):
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Modulul Acces și Securitate:} gestionează sesiunile de autentificare, verificarea parolelor criptate și aplicarea politicilor de autorizare pe bază de rol (Administrator, Manager de comenzi, Inginer de producție, Operator producție).
+  \item \textbf{Modulul Tehnologie:} administrează nomenclatorul de produse, validarea rețetarelor și ordonarea pașilor din rutele tehnologice.
+  \item \textbf{Modulul Gestiune Materiale:} urmărește stocurile de materii prime, calculează necesarul agregat pentru comenzile lansate și generează alerte la scăderea sub pragul minim.
+  \item \textbf{Modulul Comenzi:} coordonează înregistrarea solicitărilor clienților, calculul valorilor, lansarea în producție și tranzițiile de stare ale comenzii.
+  \item \textbf{Modulul Producție:} gestionează loturile aflate în execuție, identifică pasul curent pentru operatori și validează raportările de timpi, piese bune, rebuturi și consumuri.
+  \item \textbf{Modulul Logistică și Stocuri:} execută operațiile tranzacționale de recepție a produselor finite în magazie și de livrare către clienți.
+  \item \textbf{Modulul Raportare:} extrage și agregă indicatorii de performanță (comenzi onorate, grad de încărcare, rată rebuturi, nivel stocuri).
+\end{itemize}
+
+Comunicarea între browserul client și serverul web local din Laragon se realizează prin cereri standard HTTP (GET/POST/PUT/DELETE), protejate împotriva atacurilor CSRF și XSS prin mecanismele integrate în Laravel. Serverul backend comunică cu instanța locală MySQL prin driverul PDO\_MYSQL (port TCP 3306), izolând complet datele de conectare față de stratul client.
+
+\subsection{Justificarea alegerilor tehnologice}
+
+Alegerea stack-ului PHP + Laravel + MySQL + Laragon este justificată prin trei avantaje tehnice majore: (1) maparea naturală dintre clasele de domeniu și modelele Eloquent ORM, care simplifică gestionarea relațiilor complexe de tip compoziție și agregare; (2) suportul nativ pentru tranzacții atomice de bază de date (\texttt{DB::transaction}), esențial pentru consistența stocurilor la recepție și livrare; și (3) utilizarea mediului Laragon pentru deployment rapid, izolat și portabil pe infrastructura locală a unității de producție, fără dependențe externe complexe.
+
+% ==================== 5. MODUL DE UTILIZARE ====================
+\section{Modul de utilizare}
+
+Această secțiune descrie modul în care utilizatorii interacționează cu aplicația Sistem MES pentru realizarea operațiilor principale, rezultatele furnizate de sistem și mecanismele de tratare a situațiilor de eroare.
+
+\subsection{Accesarea aplicației și autentificarea}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Pasul 1 – Accesarea platformei:} Utilizatorul deschide un browser web modern pe stația de lucru locală și accesează adresa aplicației găzduite în mediul Laragon (de exemplu, \url{http://mes.local}).
+  \item \textbf{Pasul 2 – Introducerea credențialelor:} În ecranul de autentificare (Figura 13), utilizatorul introduce numele de utilizator și parola alocate de Administrator și acționează butonul „Autentificare în sistem”.
+  \item \textbf{Pasul 3 – Redirecționarea pe rol:} Sistemul validează credențialele și încarcă automat meniul și panoul principal corespunzător rolului utilizatorului.
+\end{itemize}
+
+\subsection{Pașii necesari pentru realizarea funcționalităților principale}
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Definirea tehnologică a produsului (Inginer de producție):} Inginerul de producție accesează secțiunea „Definire Produs Nou” (Figura 15), completează denumirea și prețul unitar, adaugă materialele în rețetar cu cantitățile standard pe unitate, definește pașii de prelucrare în ordinea execuției și apasă „Validează și Salvează Definiția Produsului”. Sistemul confirmă salvarea produsului în catalog.
+  \item \textbf{Înregistrarea și lansarea comenzii în producție (Manager de comenzi):} Managerul de comenzi accesează „Înregistrare Comandă” (Figura 14), selectează clientul, termenul de livrare și produsele cu cantitățile dorite, apoi salvează comanda (starea inițială devine Așteptare). Ulterior, acționează „Pune în producție”; sistemul verifică stocul de materiale, creează lotul de producție, setează primul pas curent și trece comanda în starea Producție.
+  \item \textbf{Execuția și raportarea operațiilor în atelier (Operator producție):} Operatorul selectează lotul activ din lista „Loturi Active” (Figura 16), consultă instrucțiunile pasului curent, execută prelucrarea la mașină, introduce timpul efectiv, piesele bune, rebuturile și materialele consumate, apoi apasă „Confirmă Finalizarea Pasului Curent”. Sistemul salvează raportarea, actualizează stocul de materiale și trece la pasul următor.
+  \item \textbf{Recepția produselor finite și livrarea comenzii (Operator \& Manager):} După finalizarea ultimului pas al lotului, Operatorul completează cantitatea recepționată în panoul „Recepție Produse Finite” și apasă „Confirmă Recepția în Stoc”. Sistemul majorează stocul de produse finite și trece comanda în starea Finalizată. Managerul de comenzi accesează comanda finalizată și apasă „Confirmă Livrarea Comenzii”, moment în care sistemul diminuează stocul, emite avizul de însoțire și marchează comanda ca Livrată.
+\end{enumerate}
+
+\subsection{Rezultate furnizate și mesaje afișate utilizatorului}
+
+La finalizarea fiecărei operații valide, aplicația afișează notificări vizuale clare în partea superioară a ecranului și actualizează stările în timp real: „Produsul și ruta tehnologică au fost salvate cu succes”, „Comanda \#101 a fost înregistrată în starea Așteptare”, „Lotul \#50 a fost lansat în producție”, „Raportarea pasului a fost salvată; pasul curent actualizat”, „Recepție confirmată: stocul de produse finite a fost majorat”, respectiv „Livrare confirmată: comanda \#100 a trecut în starea Livrată”.
+
+\subsection{Tratarea situațiilor de eroare și a datelor invalide}
+
+\small
+\begin{longtable}{|L{3.4cm}|L{4.4cm}|L{6.85cm}|}
+\hline
+\rowcolor{PrimaryNavy}
+\textcolor{white}{\textbf{Situație / Context}} & \textcolor{white}{\textbf{Cauză detectată de sistem}} & \textcolor{white}{\textbf{Comportamentul aplicației și mesajul afișat}} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor{PrimaryNavy}
+\textcolor{white}{\textbf{Situație / Context}} & \textcolor{white}{\textbf{Cauză detectată de sistem}} & \textcolor{white}{\textbf{Comportamentul aplicației și mesajul afișat}} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Autentificare eșuată} & Parolă incorectă, utilizator inexistent sau cont dezactivat de Administrator. & Accesul este blocat; se afișează mesajul „Date de autentificare invalide sau cont inactiv” fără a divulga care câmp este greșit. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{Definiție produs incompletă} & Lipsesc materialele din rețetar, lipsesc pașii de prelucrare sau există numere de ordine duplicate. & Salvarea este oprită; câmpurile eronate sunt evidențiate și se afișează lista erorilor de validare pentru corectare. \\
+\hline
+\textbf{Date comandă invalide} & Client neselectat, cantitate $\le 0$ sau deadline anterior datei curente. & Comanda nu se înregistrează; formularul păstrează datele introduse și solicită corectarea câmpurilor invalide. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{Materiale insuficiente la lansare} & Necesarul calculat din rețetar depășește cantitatea disponibilă în tabela \texttt{materiale}. & Se generează automat o înregistrare în \texttt{alerte\_materiale}, se afișează lista materialelor deficitare și comanda rămâne în starea Așteptare. \\
+\hline
+\textbf{Raportare invalidă în atelier} & Timp efectiv $\le 0$, valori negative sau cantități inconsistente raportate de operator. & Raportarea este respinsă; operatorul consultă mesajul de eroare, corectează valorile și retransmite formularul. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{Stoc insuficient la livrare} & Cantitatea disponibilă în \texttt{stoc\_produse\_finite} este mai mică decât cantitatea solicitată la livrare. & Tranzacția este anulată (rollback); se afișează mesajul „Stoc insuficient de produse finite pentru livrarea integrală”. \\
+\hline
+\end{longtable}
+\normalsize
+
+% ==================== 6. BIBLIOGRAFIE ====================
+\section{Bibliografie}
+
+\begin{enumerate}[label={[\arabic*]}, leftmargin=2.2em]
+  \item Object Management Group (OMG), \textit{OMG Unified Modeling Language (OMG UML), Version 2.5.1}, Specificație oficială standard, 2017.
+  \item Ian Sommerville, \textit{Software Engineering}, 10th Edition, Pearson Education, 2016.
+  \item Craig Larman, \textit{Applying UML and Patterns: An Introduction to Object-Oriented Analysis and Design and Iterative Development}, 3rd Edition, Prentice Hall, 2004.
+  \item Laravel Documentation, \textit{The PHP Framework for Web Artisans — Architecture Concepts, Eloquent ORM \& Database Transactions}, \url{https://laravel.com/docs}, 2026.
+  \item MySQL 8.0 Reference Manual, \textit{InnoDB Storage Engine \& ACID Transactions}, Oracle Corporation, \url{https://dev.mysql.com/doc/}, 2026.
+  \item Laragon Documentation, \textit{Isolated \& Portable Local Development and Deployment Environment for PHP \& MySQL}, \url{https://laragon.org/docs}, 2026.
+  \item Suport de curs și îndrumar de laborator — Disciplina Proiectare Software, Universitatea Tehnică din Cluj-Napoca – Centrul Universitar Nord din Baia Mare, 2026.
+\end{enumerate}
+
+\end{document}
